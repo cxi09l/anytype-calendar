@@ -1,8 +1,4 @@
 import { catBg, Icon } from '@renderer/components/ui'
-import { useTimeFormatValue } from '@renderer/hooks/TimeFormatContext'
-import type { AgendaTime } from '@renderer/lib/agenda'
-import { agendaTimeText } from '@renderer/lib/agenda-text'
-import { formatTime } from '@renderer/lib/calendar'
 import type { CategoryHue } from '@renderer/types'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +6,10 @@ import { useTranslation } from 'react-i18next'
 export interface EventRowProps {
   title: string
   category: CategoryHue
-  time: AgendaTime
+  /** Drawn in the time column instead of `time`, already formatted. */
+  timeText?: string
+  /** Widens the time column to fit a start and an end. */
+  wideTime?: boolean
   /** Drawn after the title, e.g. which day of a range the row is. */
   note?: string
   /** A second line under the title. */
@@ -27,7 +26,8 @@ export interface EventRowProps {
 export function EventRow({
   title,
   category,
-  time,
+  timeText,
+  wideTime = false,
   note,
   subtitle,
   done = false,
@@ -36,8 +36,8 @@ export function EventRow({
   selected = false,
   onClick,
 }: EventRowProps): React.JSX.Element {
-  const { t, i18n } = useTranslation()
-  const timeFormat = useTimeFormatValue()
+  const { t } = useTranslation()
+  const timed = timeText !== undefined
   return (
     <button
       type="button"
@@ -51,11 +51,12 @@ export function EventRow({
     >
       <span
         className={[
-          'w-116 shrink-0 font-mono text-tiny tabular-nums',
-          time.kind === 'all-day' ? 'text-ink-tertiary' : 'text-ink-secondary',
+          'shrink-0 font-mono text-tiny tabular-nums',
+          wideTime ? 'w-116' : 'w-64',
+          timed ? 'text-ink-secondary' : 'text-ink-tertiary',
         ].join(' ')}
       >
-        {agendaTimeText(t, time, (hhmm) => formatTime(hhmm, timeFormat, i18n.language))}
+        {timeText ?? t('calendar.eventRow.allDay')}
       </span>
       <span aria-hidden className={['size-6 shrink-0 rounded-pill', catBg[category]].join(' ')} />
       <span className="flex min-w-0 flex-1 flex-col gap-2">
